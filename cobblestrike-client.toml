@@ -1,0 +1,248 @@
+[projectiles]
+	#Apariencia de los proyectiles:
+	# GLOW_CUBE = cubo 3D girando y luminoso, color segun el tipo de ataque (por defecto).
+	# BUBBLE = burbuja esferica 3D translucida.
+	# BLOCK = un bloque real de Minecraft (no luminoso) girando.
+	#Allowed Values: GLOW_CUBE, BUBBLE, BLOCK
+	render_mode = "GLOW_CUBE"
+	#Estela decreciente tras cada proyectil (solo cliente).
+	trail = true
+	#Sombra en el suelo bajo balas y proyectiles pesados; se achica al acercarse al impacto (solo cliente).
+	ground_shadow = true
+	#SIN EFECTO desde la 2.0: el proyectil siempre se dibuja con el renderer propio.
+	replace_bullets = true
+	#SIN EFECTO desde la 2.0 (ver replace_bullets).
+	replace_tracing_bullets = true
+	#SIN EFECTO desde la 2.0 (ver replace_bullets).
+	replace_arrows = true
+
+[size]
+	#Escala base del proyectil.
+	# Default: 1.0
+	# Range: 0.1 ~ 5.0
+	default_scale = 1.0
+	# Default: 0.6
+	# Range: 0.1 ~ 5.0
+	min_scale = 0.6
+	# Default: 2.2
+	# Range: 0.1 ~ 8.0
+	max_scale = 2.2
+	#Escalar el tamano segun el poder del movimiento (moves fuertes = proyectil mas grande).
+	scale_from_power = true
+	#Multiplicador extra de tamano SOLO para PokemonBullet (el cubo homing grande).
+	# Default: 1.9
+	# Range: 0.5 ~ 4.0
+	bullet_scale_multiplier = 1.9
+
+[bubble]
+	#Transparencia de la burbuja (0 = invisible, 1 = opaca).
+	# Default: 0.55
+	# Range: 0.05 ~ 1.0
+	alpha = 0.55
+	#Dibujar un nucleo brillante dentro de la burbuja.
+	glowing_core = true
+
+[block]
+	#Velocidad de rotacion del bloque (grados por tick).
+	# Default: 14.0
+	# Range: 0.0 ~ 90.0
+	rotation_speed = 14.0
+	#Bloque a mostrar por tipo elemental en modo BLOCK: 'tipo=id_de_bloque'.
+	type_blocks = ["fire=minecraft:magma_block", "water=minecraft:blue_stained_glass", "grass=minecraft:moss_block", "electric=minecraft:gold_block", "ice=minecraft:ice", "poison=minecraft:purple_stained_glass", "psychic=minecraft:amethyst_block", "fairy=minecraft:pink_stained_glass", "fighting=minecraft:red_terracotta", "steel=minecraft:iron_block", "ghost=minecraft:sculk", "dark=minecraft:blackstone", "ground=minecraft:coarse_dirt", "rock=minecraft:cobblestone", "bug=minecraft:green_terracotta", "dragon=minecraft:purpur_block", "flying=minecraft:white_wool", "normal=minecraft:smooth_quartz"]
+
+[type_sprites]
+	#Projectiles without their own shape are drawn with an animated pixel-art sprite of their type
+	#(textures/fx/projectile/<type>.png), with sparks behind and an impact burst.
+	#false = the old render_mode (cube, bubble or block).
+	enabled = true
+	#Size multiplier of those sprites.
+	# Default: 1.0
+	# Range: 0.3 ~ 3.0
+	scale = 1.0
+	#Types whose sprite has a tail (drawn pointing left in the texture): it turns to face where it flies.
+	directional_types = ["fire"]
+
+[hotkeys]
+	#Atajos de TECLADO para lanzar los 4 ataques sin abrir el selector. Por defecto NO
+	#hay ninguna tecla asignada (los slots 1 y 2 van por clic, ver enable_click_attacks);
+	#se asignan desde Opciones > Controles y entonces funcionan con esta opcion activa.
+	#Las FLECHAS ya no se usan aqui: son de la party de Cobblemon.
+	enable_move_hotkeys = true
+	#Lanzar los dos primeros ataques con el RATON: clic izquierdo = ataque 1, clic derecho =
+	#ataque 2. SOLO con el jugador MONTADO en un Pokemon suyo y con la MANO VACIA (sin nada
+	#en la mano principal; para el clic derecho tampoco en la otra). Un objeto del tag
+	#pokerider:ride_focus (el cetro Sunrider de PokeRider) cuenta como mano vacia. El ataque lo lanza la
+	#montura. Con SHIFT pulsado, con algo en la mano o sin montura, el clic es el de siempre.
+	#Si en Controles ligas un atajo de ataque a un boton del raton (izquierdo o derecho), ese
+	#atajo sale con ese boton y con las mismas reglas, aunque esta opcion este en false.
+	enable_click_attacks = true
+	#Cambiar el Pokemon activo de la party manteniendo una tecla (ALT izquierdo por
+	#defecto, remapeable) y girando la RUEDA del raton. Se suma a las flechas de Cobblemon,
+	#que siguen funcionando. Mientras esa tecla este pulsada la rueda NO cambia de item.
+	#Internamente llama al mismo metodo de Cobblemon que usan sus propias flechas
+	#(ClientStorageManager#shiftSelected), asi que respeta huecos vacios y wrap-around.
+	enable_party_scroll = true
+	#Invertir el sentido: por defecto rueda arriba = Pokemon anterior, abajo = siguiente.
+	invert_party_scroll = false
+	#Mostrar junto al selector de party de Cobblemon (a su derecha, a la altura del Pokemon
+	#elegido) el recordatorio 'ALT + rueda: cambiar Pokemon' cada vez que cambias de slot
+	#(flechas o rueda) o sacas un Pokemon. Poner en false para desactivarlo.
+	#Solo aparece si enable_party_scroll esta activo.
+	show_party_scroll_tooltip = true
+	#Cuantos segundos permanece visible el recordatorio antes de desvanecerse.
+	# Default: 4.0
+	# Range: 1.0 ~ 15.0
+	party_tooltip_seconds = 4.0
+
+[battle_ui]
+	#Mientras mantienes la tecla del selector, la camara sigue al mob/Pokemon que tenias
+	#en la mira al abrirlo, manteniendolo centrado bajo el crosshair aunque se mueva.
+	#Solo con objetivo entidad (no bloques). Al soltar, la vista queda apuntandole.
+	lock_on_tracking = true
+	#Rapidez con la que la camara alcanza al objetivo (mas alto = mas rapido y rigido;
+	#16 = llega en ~0.15 s, suave pero sin sentirse lento).
+	# Default: 16.0
+	# Range: 2.0 ~ 60.0
+	lock_on_speed = 16.0
+	#Fijado de objetivo persistente (tecla K por defecto, remapeable en Controles):
+	#pulsala mirando a un mob o Pokemon para fijarlo; la camara lo sigue y TODOS tus
+	#ataques (selector y atajos) van a el aunque no lo tengas en la mira. Pulsala otra
+	#vez para soltarlo; se suelta solo si muere, desaparece o se aleja demasiado.
+	lock_on_key = true
+	#Si al pulsar la tecla de fijado no hay nada justo bajo la mira, se fija el mob mas
+	#cercano al centro dentro de este angulo (grados). 0 = solo lo que este en la mira.
+	# Default: 20.0
+	# Range: 0.0 ~ 60.0
+	lock_on_acquire_angle = 20.0
+	#Distancia maxima (bloques) para fijar un objetivo. Se suelta solo al superar 1.5x.
+	# Default: 32.0
+	# Range: 8.0 ~ 96.0
+	lock_on_range = 32.0
+	#Marcador dorado sobre el objetivo fijado (anillo en el suelo + flecha encima) y
+	#etiqueta con nombre y vida bajo el crosshair.
+	lock_on_marker = true
+	#El ataque resaltado en el dial se ilumina AL INSTANTE en dorado: borde y halo
+	#dorados que laten, destello al seleccionarlo y chispas en las esquinas; el resto
+	#de casillas se atenua para que el elegido destaque. En false, el resaltado sutil
+	#anterior (color del tipo).
+	selected_gold_highlight = true
+	#Transiciones animadas del selector (entrada del panel, hover de los ataques,
+	#indicador de modo, retícula). En false todo cambia al instante.
+	ui_animations = true
+	#Muestra en el selector la afinidad de tu Pokemon (lo que aprendio de tus ordenes) y un
+	#brillo en el ataque que usaria solo ahora mismo.
+	show_learning = true
+	#When the selector opens, the cursor appears at the center of the dial (not the center of the screen)
+	#and the gesture is measured from there: moving the mouse in a direction picks the attack in that direction,
+	#and the reticle at the center shows where you are aiming. On release, the cursor returns to the middle of
+	#the screen and aiming works normally. If false, the cursor starts at the center of the screen.
+	cursor_to_dial = true
+	#Shows in the selector header the classic Pokemon-style 2D sprite of the Pokemon, if the
+	#CobbleTubers sprite pack is installed and the species has one. If false, only the name.
+	show_sprites = true
+	#EXPERIMENTAL. 'Battle bar' UI mode (MOBA style): when your Pokemon fights another
+	#Pokemon or mob, the four attacks appear in a row at the bottom center, above the hotbar, with their
+	#cooldown, PP and hotkey. The selector key opens a cursor to pick the attack on the
+	#bar (instead of the dial). It hides when combat ends or after 'battle_bar_idle_seconds' without
+	#attacks. Only in gameplay.mode = FULL. If false (default) everything works as usual.
+	battle_bar = false
+	#Seconds without attacks (from either side) after which the battle bar hides even if combat continues.
+	# Default: 5
+	# Range: 1 ~ 60
+	battle_bar_idle_seconds = 5
+	#Which bar attack is marked as the 'ultimate' (large golden slot on the right, like the R in
+	#League of Legends). VISUAL ONLY: it does not change damage or cooldowns.
+	#strongest = the damage attack with the highest base power (tie: the lower slot; status moves do not count);
+	#last_slot = the last slot; none = none.
+	battle_bar_ultimate = "strongest"
+
+[theme]
+	#Color de acento principal del selector/HUD (hex RRGGBB o AARRGGBB, sin '#'):
+	#reticula de fijado y foco. Por defecto un azul claro estilo interfaz de Cobblemon.
+	accent_color = "5CC8FF"
+	#Color de acento secundario: indicador del modo de comportamiento activo.
+	accent_color_alt = "FFC845"
+	#Color de fondo de los paneles (AARRGGBB; el alpha controla la transparencia).
+	panel_background = "E0121821"
+	#Color del texto principal.
+	text_color = "F2F6FA"
+	#Color para avisos/errores (sin PP, sin objetivo...).
+	danger_color = "FF5A5F"
+	#Lineas de escaneo muy sutiles dentro del panel del selector (look retro-sci-fi).
+	scanlines = false
+	#Halo del color del tipo alrededor del ataque resaltado.
+	glow_effect = true
+
+[colors]
+	#Color por tipo elemental: 'tipo=RRGGBB' (hexadecimal).
+	type_colors = ["fire=E62829", "water=2980EF", "grass=3FA129", "electric=FAC000", "ice=3FD8FF", "poison=9141CB", "psychic=EF4179", "fairy=EF70EF", "fighting=4DB8FF", "steel=60A1B8", "ghost=704170", "dark=504F3F", "ground=915121", "rock=AFA981", "bug=91A119", "dragon=5060E1", "flying=81B9EF", "normal=9FA19F"]
+	#Overrides por movimiento: 'movimiento=RRGGBB[,escala][,id_de_bloque]'.
+	#El nombre del movimiento va en minusculas y sin espacios, como en la lista de movimientos de Cobblemon.
+	#Ej.: ["shadowball=5A2E8A,1.4", "bulletseed=7CB342,0.6,minecraft:moss_block"]
+	move_overrides = ["shadowball=5A2E8A,1.4", "electroball=FFE14D,1.1", "energyball=52C755,1.2", "aurasphere=4DC3FF,1.2", "dracometeor=7A5CFF,1.5", "bulletseed=7CB342,0.55"]
+
+[run_animation]
+	#Los Pokemon que se mueven RAPIDO (huyendo, cazando, yendo al ataque, o el tuyo cuando se
+	#quedo lejos y corre hacia ti) aceleran su animacion de andar segun su velocidad real.
+	#Cobblemon 1.5.2 no tiene pose de correr: solo una animacion de andar, siempre igual.
+	#No toca a un Pokemon MONTADO ni a los modelos que ya traen una pose 'running' propia.
+	#Esto es puramente visual y de cliente.
+	run_animation = true
+	#Velocidad (bloques por tick) a partir de la cual la animacion empieza a acelerar.
+	#Un Pokemon andando normal va a ~0.10-0.15; un jugador andando, 0.216. A partir de aqui,
+	#la animacion va tanto mas rapida como velocidad / este valor (hasta run_max_factor).
+	# Default: 0.17
+	# Range: 0.05 ~ 0.6
+	run_start_speed = 0.17
+	#Aceleracion maxima de la animacion (1.6 = un 60 % mas rapida). Clave nueva desde la 1.8.1:
+	#la anterior (run_max_factor, 2.2) hacia que se viera duplicada.
+	# Default: 1.6
+	# Range: 1.0 ~ 4.0
+	run_max_speedup = 1.6
+	#En el suelo y yendo muy rapido, usar la animacion 'ground_run' del modelo cuando la
+	#tenga (unos 100 modelos de Cobblemon la traen, pero la mayoria no la usa: su andar es
+	#'ground_walk'). Si no la tiene, se acelera la de andar.
+	use_ground_run = true
+	#En el aire, volar rapido acelera la animacion de vuelo del mismo modo (sprint en el aire).
+	air_sprint = true
+	#Persiguiendo o huyendo (flag 'agresivo' que pone el servidor), velocidad (bloques por tick) a
+	#partir de la cual se usa ground_run aunque el Pokemon sea lento; la deja por debajo del 60 %.
+	# Default: 0.08
+	# Range: 0.01 ~ 0.6
+	charge_run_speed = 0.08
+	#While chasing or fleeing on the ground, minimum speed-up of the walk animation when the
+	#model does NOT have ground_run (most): so a slow Pokemon that is running does not look like it is strolling.
+	#1.0 disables it. Never exceeds run_max_speedup.
+	# Default: 1.3
+	# Range: 1.0 ~ 4.0
+	charge_min_speedup = 1.3
+
+[battle_residue]
+	#Long battles leave lingering particles around the area (smoke, leaves, bubbles, ash, dust)
+	#that fade over time. Turn off for performance.
+	enabled = true
+	#How many residue particles appear (0.25 = few, 1 = normal, 2 = lots). Higher levels and longer
+	#battles always leave more.
+	# Default: 1.0
+	# Range: 0.0 ~ 3.0
+	amount = 1.0
+	#Seconds until the residue of an area has faded completely once the fighting stops there.
+	# Default: 120
+	# Range: 20 ~ 600
+	fade_seconds = 120
+
+[effects_look]
+	#Opacity of the attack effects (1 = as designed, 1.5 = more solid, 3 = almost opaque).
+	#Raise it if the effects look too see-through.
+	# Default: 1.5
+	# Range: 0.25 ~ 3.0
+	opacity = 1.5
+	#Draw the glow halos with additive blending: bright on dark backgrounds (night, caves) but
+	#almost invisible on snow, sand or a bright sky. Off = normal blending, visible everywhere.
+	#Always off while a shader pack is active (shader packs barely show additive geometry).
+	additive_glow = false
+	#Only with a shader pack (Oculus/Iris): when the effects are drawn. AFTER_ENTITIES = together
+	#with the mobs, so the shader pack lights them; AFTER_PARTICLES = the old moment (try it if
+	#the effects still do not show with your shader pack).
+	#Allowed Values: AFTER_ENTITIES, AFTER_PARTICLES
+	shader_stage = "AFTER_ENTITIES"

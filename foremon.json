@@ -1,0 +1,39 @@
+{
+  "mode": "normal",
+  "workersMayBreakBlocks": true,
+  "workersMayPlaceBlocks": true,
+  "allowWorkWhileOwnerOffline": false,
+  "maxWorkersPerPlayer": 12,
+  "maxJobSitesPerPlayer": 6,
+  "upkeep": true,
+  "advanced": {
+    "scanBudgetPerTick": 800,
+    "scanPerSitePerTick": 200,
+    "rescanIntervalTicks": 200,
+    "maxWorkersPerChunk": 8,
+    "stuckTicks": 100,
+    "teleportWhenStuck": true,
+    "teleportCooldownTicks": 400,
+    "baseStamina": 150,
+    "restTicks": 600,
+    "staminaPerBerry": 60,
+    "workXpPerAction": 1.0,
+    "pokemonRewardEveryActions": 25,
+    "pokemonExpPerReward": 12,
+    "masteryLevels": [
+      40,
+      160,
+      480,
+      1200
+    ],
+    "masterySpeedPerLevel": 0.06,
+    "maxMiningVolume": 65536,
+    "maxPlanBlocks": 200000,
+    "blockedDimensions": [],
+    "allowLegendaries": true,
+    "effectRange": 48,
+    "auditLog": false,
+    "relaxedUpkeepFactor": 0.5,
+    "hardcoreUpkeepFactor": 1.5
+  }
+}

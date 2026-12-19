@@ -1,0 +1,1242 @@
+[gameplay]
+	#FULL = everything: real-time combat, move selector, orders and combat AI.
+	#VISUALS_ONLY = Cobble Strike only adds animations, effects and sounds. Combat stays as in
+	#Cobblemon: no real-time fights, no move selector, no free fire, no orders (follow / wander /
+	#guard), no combat AI on Pokemon, no realtime capture or defeat rules.
+	#Move effects in Cobblemon's turn-based battles keep working (battle_moves).
+	#Restart the server/world after changing it.
+	#Allowed Values: FULL, VISUALS_ONLY
+	mode = "FULL"
+
+[animations]
+	#Enviar la animacion con el nombre del movimiento (p. ej. 'ember', 'tackle') al usar un ataque.
+	#Si el modelo/poser del Pokemon (o un resource pack) define una animacion con ese nombre, se reproducira.
+	#Si no existe, Cobblemon la ignora sin errores.
+	#Se prueban en este orden y suena la primera que exista en el modelo: el nombre exacto del
+	#movimiento, su categoria con el tipo ('special_fire'), la categoria ('physical'/'special') y 'attack'.
+	#Con un modelo/pack propio puedes poner una animacion llamada igual que el move.
+	send_move_animations = true
+	#Prefijo opcional para el nombre de la animacion del movimiento.
+	#Ej.: con prefijo 'move_' el ataque 'ember' intentara reproducir 'move_ember' ademas de 'ember'.
+	animation_prefix = ""
+	#Las categorias 'physical'/'special' ya van entre las animaciones candidatas de send_move_animations,
+	#asi que este fallback esta desactivado por defecto (evita duplicar paquetes de red). Activalo solo si
+	#desactivas send_move_animations y aun asi quieres garantizar la animacion generica.
+	send_category_fallback = false
+	#Ticks minimos entre paquetes de animacion por Pokemon (evita spam en ataques AoE/multigolpe).
+	# Default: 8
+	# Range: 0 ~ 200
+	animation_cooldown_ticks = 8
+	#Velocidad de las animaciones de ataque (1.0 = la del modelo). Las de Cobblemon estan pensadas para
+	#el combate por turnos y van lentas para un golpe en tiempo real; acelerarlas las junta con el dano.
+	# Default: 1.35
+	# Range: 1.0 ~ 3.0
+	attack_animation_speed = 1.35
+	#Segundos que se saltan al principio de cada animacion de ataque (la preparacion), para que el
+	#golpe del modelo llegue antes. 0 = completa. Nunca mas del 40% de la animacion.
+	# Default: 0.12
+	# Range: 0.0 ~ 1.0
+	attack_animation_trim_seconds = 0.12
+	#Animar tambien al Pokemon que RECIBE el golpe (antes solo se animaba el atacante).
+	#Los 'action_effect' reales de Cobblemon casi nunca traen una animacion de lado target,
+	#asi que sin esto el objetivo se queda completamente quieto mientras lo golpean.
+	send_target_hit_animations = true
+	#Nombres de animacion candidatos para el Pokemon golpeado. Cobblemon reproduce el
+	#primero que exista en su poser e ignora el resto, por eso se envian varios.
+	#Amplia la lista si tu resource pack define otro nombre para la reaccion al golpe.
+	target_hit_animations = ["recoil", "hit", "damage", "flinch", "physical_hit"]
+
+[sounds]
+	#Activar sonidos de disparo e impacto de proyectiles.
+	enable_sounds = true
+	#Own 8/16-bit sounds for the family effects (fists, kicks, claws, fangs, charges, rocks, waves, tornadoes,
+	#Aura Wheel, Acid Spray...). Off = the old vanilla placeholder sounds. enable_sounds off silences both.
+	family_sounds = true
+	#SIN EFECTO desde la 2.0: el proyectil propio ya no reproduce el 'thonk' vanilla de
+	#entity.arrow.hit de las flechas vanilla. Se conserva la clave para no romper configs viejas.
+	cancel_native_arrow_sound = true
+	#Sonido al disparar un proyectil (id de sound event).
+	#Por defecto usa el mismo set de golpes/impactos que CobbleInstincts (5 variantes al azar).
+	launch_sound = "cobblestrike:attack.pokemon_hit"
+	#Sonido al impactar el proyectil.
+	impact_sound = "cobblestrike:attack.pokemon_hit"
+	#Sonido al conectar un ataque melee (contacto directo).
+	melee_sound = "cobblestrike:attack.pokemon_hit"
+	#Reproducir SIEMPRE un sonido al atacar, aunque el move no encaje en ninguna
+	#categoria con sonido propio (arregla Pokemon como Solrock cuyos moves no
+	#entraban en ninguna rama y quedaban mudos).
+	universal_attack_sound = true
+	#Volumen de los sonidos.
+	# Default: 0.9
+	# Range: 0.0 ~ 2.0
+	volume = 0.9
+	#Variar ligeramente el tono del sonido segun el tipo elemental del ataque.
+	pitch_by_type = true
+	#Generar particulas al impactar el proyectil (burbuja por defecto; los moves de tipo
+	#fuego usan llama/lava en su lugar en vez de la burbuja generica, ver AttackEventHandler).
+	impact_bubble_particles = true
+	#Sonidos por movimiento: 'movimiento=sonido_disparo[,sonido_impacto]'.
+	#Se aplican tanto a proyectiles como al inicio de efectos beam/magicos.
+	move_sound_overrides = ["vinewhip=cobblestrike:move.vinewhip", "dig=cobblestrike:block.dig", "rocksmash=cobblestrike:block.rocksmash", "cut=cobblestrike:block.cut", "rockthrow=cobblestrike:block.rocksmash", "rockslide=cobblestrike:block.rocksmash", "confusion=cobblestrike:move.psychic", "psybeam=cobblestrike:move.psychic", "cosmicpower=cobblestrike:category.magic", "flamethrower=cobblestrike:move.flamethrower", "fireblast=cobblestrike:move.flamethrower", "heatwave=cobblestrike:move.flamethrower", "hydropump=cobblestrike:move.hydropump", "icebeam=cobblestrike:move.icebeam", "dragonpulse=cobblestrike:move.dragonpulse", "boomburst=cobblestrike:category.sound", "hypervoice=cobblestrike:category.sound", "psychic=cobblestrike:move.psychic", "absorb=cobblestrike:move.absorb", "gigadrain=cobblestrike:move.gigadrain", "thousandarrows=cobblestrike:category.volley", "iceshard=cobblestrike:category.volley", "dragondarts=cobblestrike:category.volley"]
+
+[projectile_speed]
+	#Ralentizar los proyectiles de los Pokemon para poder apreciar el efecto visual.
+	#Se aplica a bullets, tracing bullets (Aura Sphere, Meteor Mash...) y arrows (Vine Whip, Leech Seed...).
+	limit_projectile_speed = true
+	#Multiplicador de velocidad respecto a la velocidad normal del proyectil.
+	#0.45 = 45% de la velocidad original. Baja el valor para verlos aun mas lentos.
+	# Default: 0.45
+	# Range: 0.05 ~ 1.0
+	projectile_speed_multiplier = 0.45
+
+[volley]
+	#Reemplaza la flecha de estos moves por una rafaga de multiples haces de luz
+	#rapidos hacia el objetivo (cancela el PokemonArrow original y aplica el dano igualmente).
+	enable_volley = true
+	#Moves que usan la rafaga de haces.
+	volley_moves = ["thousandarrows", "iceshard", "dragondarts"]
+	#Cantidad de haces por rafaga.
+	# Default: 5
+	# Range: 2 ~ 12
+	volley_count = 5
+
+[bullet_homing]
+	#PokemonBullet (shadowball, energyball, bulletseed...) se lanza lento y persigue
+	#al objetivo con giro limitado: puede fallar si el objetivo se mueve rapido.
+	bullet_homing = true
+	#Velocidad constante del proyectil homing (bloques/tick). Vanilla flecha ~1.6.
+	# Default: 0.6
+	# Range: 0.1 ~ 1.5
+	bullet_speed = 0.6
+	#Cuanto puede corregir el rumbo por tick (0-1). Bajo = mas facil de esquivar.
+	# Default: 0.08
+	# Range: 0.01 ~ 1.0
+	bullet_turn_rate = 0.08
+	#Caida ligera por tick del proyectil homing: si falla, terminara cayendo
+	#y ayuda a mejorar la punteria sobre el mob.
+	# Default: 0.012
+	# Range: 0.0 ~ 0.08
+	bullet_gravity = 0.012
+	#Si el proyectil falla, desaparece tras estos ticks (100 = 5 segundos).
+	# Default: 100
+	# Range: 20 ~ 600
+	projectile_lifetime_ticks = 100
+	#O al superar esta distancia (bloques) desde donde se disparo.
+	# Default: 48.0
+	# Range: 8.0 ~ 128.0
+	projectile_max_distance = 48.0
+
+[special_projectiles]
+	#Los proyectiles tipo arrow (Power Gem, etc.) dejan de tener caida: se convierten en
+	#entidad homing sin gravedad (cubo rotatorio estilo digimod) que persigue al objetivo
+	#con giro limitado, pudiendo fallar si se mueve rapido.
+	arrow_homing = true
+	#Moves que atacan como un Blaze: 3 bolas de fuego pequenas en rafaga con el sonido del Blaze.
+	blaze_moves = ["ember", "incinerate"]
+	#Moves con vortice de fuego: espiral girando alrededor del objetivo que proyecta
+	#llamas en varias direcciones, con dano directo.
+	firespin_moves = ["firespin"]
+	#Moves con aliento estilo dragon del End: haz de llamas denso + nube de fuego persistente
+	#en el objetivo (como el aliento del Ender Dragon).
+	dragonfire_moves = ["flamethrower", "fireblast", "heatwave"]
+	#Leaves fired in a fan by leaf moves (Razor Leaf, Magical Leaf...). The damage is split between them.
+	# Default: 5
+	# Range: 1 ~ 12
+	leaf_count = 5
+	#Leaves spinning in the Leaf Storm whirl.
+	# Default: 24
+	# Range: 4 ~ 64
+	leaf_storm_count = 24
+	#Ticks between one leaf and the next (they leave one after another, not all at once).
+	#The whole burst is always kept under 1 second. 0 = all leaves at the same time.
+	# Default: 3
+	# Range: 0 ~ 10
+	leaf_interval_ticks = 3
+
+[beam_effects]
+	#Efectos visuales para moves beam/sonoros/magicos (flamethrower, hydropump, boomburst,
+	#psychic, dragonpulse, hypervoice, icebeam, absorb, gigadrain...) que hacen dano instantaneo
+	#y necesitan un efecto propio para verse.
+	enable_beam_effects = true
+	#Dibujar esos efectos (haces de agua/fuego/hielo, rayos, pulsos, drenajes, rafagas)
+	#con el renderer pixel-art propio del cliente: UN paquete de red por efecto en vez
+	#de cientos de particulas vanilla (cada particula era un paquete por jugador).
+	#En false se vuelve a las particulas vanilla de antes.
+	pixel_beam_fx = true
+	#Sacudida de camara breve en los impactos fuertes (Hyper Beam, explosiones). Solo cliente.
+	screen_shake = true
+	#Duracion del efecto en ticks (24 = 1.2 segundos).
+	# Default: 24
+	# Range: 5 ~ 100
+	duration_ticks = 24
+	#Flamethrower prende fuego al objetivo y a bloques del entorno.
+	flamethrower_ignites = true
+	#Hydro Pump coloca un bloque de agua temporal bajo el objetivo.
+	hydropump_places_water = true
+	#Ticks hasta que el agua de Hydro Pump se 'seca' (60 = 3 segundos).
+	# Default: 60
+	# Range: 20 ~ 400
+	hydropump_water_ticks = 60
+	#Ice Beam deja capas de nieve alrededor del objetivo.
+	icebeam_places_snow = true
+	#Explosion y Self-Destruct generan una explosion vanilla real (dana entidades y jugadores).
+	explosion_enabled = true
+	#Potencia de la explosion (TNT = 4.0).
+	# Default: 2.5
+	# Range: 0.5 ~ 8.0
+	explosion_power = 2.5
+	#Si la explosion rompe bloques (false = solo dano a entidades).
+	explosion_breaks_blocks = false
+	#Sonido por defecto para moves de tipo beam sin override propio.
+	beam_sound = "cobblestrike:category.beam"
+	#Sonido por defecto para moves sonoros sin override propio.
+	sound_move_sound = "cobblestrike:category.sound"
+	#Sonido por defecto para moves magicos sin override propio.
+	magic_sound = "cobblestrike:category.magic"
+	#Beams get thicker with the move's power: width x clamp(power / 90, width_min, width_max).
+	#Water Gun (40) is thin, Hydro Pump (110) thick, Hyper Beam (150) huge. false = fixed width per beam.
+	width_from_power = true
+	#Smallest width multiplier for weak moves.
+	# Default: 0.6
+	# Range: 0.1 ~ 1.0
+	width_min = 0.6
+	#Largest width multiplier for very strong moves.
+	# Default: 1.7
+	# Range: 1.0 ~ 4.0
+	width_max = 1.7
+
+[special_moves]
+	#Moves que INVOCAN UN RAYO sobre el objetivo (o sobre el punto apuntado, si no hay
+	#objetivo): un aviso de chispas y, un instante despues, un rayo de verdad del cielo.
+	#El rayo es solo visual y sonoro (no prende fuego ni transforma creepers ni cerdos);
+	#el dano lo aplica el addon, en el punto del impacto, y nunca alcanza a tu jugador ni a
+	#tus Pokemon.
+	lightning_moves = ["thunder"]
+	#Ticks entre el aviso (anillo de chispas sobre el objetivo) y la caida del rayo.
+	#Es la ventana que tiene el objetivo para apartarse. 12 = 0.6 s.
+	# Default: 12
+	# Range: 0 ~ 60
+	lightning_delay_ticks = 12
+	#Radio (bloques) del impacto del rayo: el objetivo recibe todo el dano y el resto de
+	#entidades hostiles dentro del radio, la mitad.
+	# Default: 2.5
+	# Range: 0.5 ~ 8.0
+	lightning_radius = 2.5
+	#Multiplicador del dano del rayo respecto al dano normal del move.
+	# Default: 1.0
+	# Range: 0.1 ~ 5.0
+	lightning_damage_multiplier = 1.0
+	#Moves de DOS TIEMPOS (selector y atajos): el primer uso solo CARGA, con particulas de
+	#energia que el Pokemon absorbe, y gasta el PP; el segundo uso, con el mismo Pokemon,
+	#dispara el ataque sin gastar mas PP. Solo aplica a los ataques manuales.
+	charge_moves = ["solarbeam"]
+	#Cuanto tiempo se mantiene la carga esperando el segundo uso antes de disiparse
+	#(ticks). 600 = 30 s.
+	# Default: 600
+	# Range: 60 ~ 6000
+	charge_hold_ticks = 600
+
+[fast_moves]
+	#Moves de contacto veloces/prioritarios (quick attack, rapid spin...). Fight or
+	#Flight golpea a un ritmo FIJO igual para cualquier move (el intervalo esta fijado
+	#dentro de su propio Goal de IA, sin forma de cambiarlo sin Mixins), asi que estos
+	#moves no se sienten mas rapidos que un Tackle normal. En vez de tocar esa cadencia,
+	#cuando uno de estos moves CONECTA se agregan aqui unos golpes extra propios, muy
+	#seguidos, para dar la sensacion de ataque veloz/consecutivo. Aplica igual a Pokemon
+	#salvajes que a los del jugador (automatico o via el selector), a cualquiera que use
+	#el move, no solo al que lo inicio.
+	fast_moves = ["quickattack", "rapidspin", "machpunch", "aquajet", "iceshard", "extremespeed", "suckerpunch", "bulletpunch", "shadowsneak", "accelerock", "fakeout"]
+	#Golpes EXTRA propios tras el impacto original (0 = desactivado; el move se
+	#comporta como cualquier otro melee). Cada uno recalcula dano/animacion/efecto/
+	#sonido como si fuera un golpe nuevo, asi que se siguen viendo y oyendo todos.
+	# Default: 2
+	# Range: 0 ~ 6
+	fast_move_extra_hits = 2
+	#Ticks entre golpe y golpe de la rafaga (5 = 0.25s; un golpe de contacto normal
+	#tarda entre 0.75 y 1.1 s segun la Velocidad del Pokemon).
+	# Default: 5
+	# Range: 1 ~ 20
+	fast_move_interval_ticks = 5
+	#Dano de cada golpe extra, como fraccion del dano normal del move (para que la
+	#rafaga completa no equivalga a varias veces el dano de un solo uso del move).
+	# Default: 0.5
+	# Range: 0.05 ~ 1.0
+	fast_move_damage_multiplier = 0.5
+	#Animaciones superpuestas en rafagas: si un Pokemon lanza un ataque nuevo cuando la
+	#animacion del anterior empezo hace menos de animation_overlap_window_ticks (golpes
+	#extra de fast_moves, spam del selector o de los atajos), la animacion anterior NO se
+	#corta para empezar de cero: se siguen viendo todas a la vez (hasta
+	#animation_overlap_max), y todas se ACELERAN segun lo seguidos que vayan los golpes.
+	#Requiere el mod tambien en el cliente; un cliente sin el ve el comportamiento normal.
+	animation_overlap = true
+	#Separacion maxima entre dos ataques (ticks) para considerarlos 'spam' (10 = 0.5s).
+	# Default: 10
+	# Range: 2 ~ 40
+	animation_overlap_window_ticks = 10
+	#Maximo de animaciones de ataque visibles a la vez en el mismo Pokemon. Al llegar
+	#una nueva con el tope lleno, la mas vieja se desvanece rapido (sin saltos).
+	# Default: 3
+	# Range: 1 ~ 6
+	animation_overlap_max = 3
+	#Aceleracion maxima de las animaciones en una rafaga. La velocidad real es
+	#ventana / separacion entre golpes (golpes cada 0.25s con ventana 0.5s = x2), con
+	#este tope.
+	# Default: 2.5
+	# Range: 1.0 ~ 4.0
+	animation_overlap_max_speed = 2.5
+
+[stat_moves]
+	#Moves de stats: 'move=raise|lower,self|target,effecto,duracion_ticks,amplificador'.
+	#raise aplica el efecto al propio Pokemon (particulas VERDES subiendo);
+	#lower lo aplica al objetivo (particulas ROJAS bajando).
+	#Los efectos son aproximaciones vanilla de la subida/bajada de stats.
+	stat_moves = ["tailwhip=lower,target,minecraft:weakness,200,0", "growl=lower,target,minecraft:weakness,200,0", "leer=lower,target,minecraft:weakness,200,0", "screech=lower,target,minecraft:weakness,200,1", "charm=lower,target,minecraft:weakness,240,1", "stringshot=lower,target,minecraft:slowness,200,1", "scaryface=lower,target,minecraft:slowness,200,2", "sandattack=lower,target,minecraft:blindness,100,0", "swordsdance=raise,self,minecraft:strength,300,1", "howl=raise,self,minecraft:strength,300,0", "workup=raise,self,minecraft:strength,300,0", "irondefense=raise,self,minecraft:resistance,300,1", "harden=raise,self,minecraft:resistance,300,0", "defensecurl=raise,self,minecraft:resistance,300,0", "withdraw=raise,self,minecraft:resistance,300,0", "agility=raise,self,minecraft:speed,300,1", "doubleteam=raise,self,minecraft:speed,300,0", "recover=raise,self,minecraft:regeneration,120,1", "bulkup=raise,self,minecraft:strength,300,0"]
+
+[manual_attack]
+	#Selector de ataque manual: manten pulsada la tecla (G por defecto, remapeable) mirando a un
+	#mob/Pokemon, elige el move con el raton en la cruz y suelta para atacar.
+	enable_move_selector = true
+	#El ataque manual consume 1 PP del movimiento (si no quedan PP, no se puede usar).
+	consume_pp = true
+	#Real-time PP go further depending on the Pokemon's level (see pp_multiplier_tiers):
+	#each PP is worth several uses. Only counts for manual attacks; PP in turn-based
+	#battles and those restored by the Pokemon Center or potions remain Cobblemon's.
+	#Requires consume_pp. If false, each use spends 1 real PP, as before.
+	pp_multiplier = true
+	#Tiers of the PP multiplier, as "max_level=multiplier": up to that level (inclusive)
+	#each PP yields that many uses. Default: up to level 10 x1.5, 20 x1.7, 30 x1.9, 50 x2.0,
+	#75 x2.5 and up to 100 x3.0. Above the last tier, the last tier's value applies.
+	pp_multiplier_tiers = ["10=1.5", "20=1.7", "30=1.9", "50=2.0", "75=2.5", "100=3.0"]
+	#Alcance maximo (bloques) para seleccionar objetivo y buscar tu Pokemon activo.
+	# Default: 32.0
+	# Range: 8.0 ~ 64.0
+	selector_range = 32.0
+	#Una vez que un ataque manual conecta con una entidad, los SIGUIENTES ataques
+	#elegidos en el selector siguen apuntando a ese mismo objetivo aunque ya no lo
+	#tengas bajo la mira (sin necesidad del lock-on de camara): solo hace falta volver
+	#a apuntar si quieres cambiar de objetivo o si el anterior murio/se alejo demasiado.
+	sticky_manual_target = true
+	#Cuantos ticks se recuerda ese objetivo desde el ULTIMO ataque manual que le
+	#acertaste (160 = 8s). Cada ataque nuevo sobre el reinicia el contador. Mientras
+	#siga vigente, un BLOQUE bajo la mira se ignora como objetivo (no roba el ataque).
+	# Default: 160
+	# Range: 20 ~ 1200
+	sticky_target_ticks = 160
+	#Ataques 'al aire': si al usar un ataque no hay ninguna entidad objetivo (ni combate
+	#en curso) — o apuntas a un bloque que ese ataque no afecta —, el ataque IGUAL se
+	#lanza hacia donde miras: el Pokemon hace su animacion, los proyectiles salen
+	#volando y los haces se disparan, y pueden alcanzar a cualquier mob o bloque en el
+	#camino. Un disparo al aire NO consume PP. Por seguridad no aplica a Explosion/
+	#Self-Destruct ni a los moves de estadisticas (solo animacion), y nunca dana a tu
+	#jugador ni a tus propios Pokemon. En false vuelve el aviso 'Objetivo no valido'.
+	free_fire = true
+	#Espera minima (ticks) entre dos disparos al aire del mismo Pokemon. Como no gastan
+	#PP, evita convertirlos en una ametralladora gratis. 10 = 0.5s.
+	# Default: 10
+	# Range: 0 ~ 100
+	free_fire_cooldown_ticks = 10
+	#Smokescreen y similares crean una nube de humo de unos segundos en el objetivo (o
+	#donde apuntas): chorro desde la boca del Pokemon + nube que se disipa. Solo visual.
+	smoke_cloud = true
+	#Moves que sueltan nube, como "move=RRGGBB" (color de la nube).
+	smoke_cloud_moves = ["smokescreen=2B2B2B", "haze=D6DAE3", "mist=E6F3FF", "poisongas=8E44AD", "smog=5B553A", "sandattack=D9C58B", "sweetscent=F4A6C8", "spore=B8C97A", "stunspore=E8D86A", "sleeppowder=7FC7A0", "poisonpowder=A15BC2"]
+	#Cuanto dura la nube (ticks). 120 = 6 s.
+	# Default: 120
+	# Range: 20 ~ 600
+	smoke_cloud_duration_ticks = 120
+	#Radio de la nube (bloques).
+	# Default: 2.5
+	# Range: 0.5 ~ 8.0
+	smoke_cloud_radius = 2.5
+
+[behavior]
+	#Movimiento dinamico en combate para el Pokemon controlado: se reposiciona
+	#lateralmente, retrocede o avanza segun su stat de velocidad, para esquivar
+	#y atacar desde otros angulos.
+	dynamic_combat_movement = true
+
+	[orders.follow]
+		#Seguir: si el Pokemon queda a mas de esta distancia (bloques) del dueno, va tras el.
+		# Default: 10.0
+		# Range: 4.0 ~ 32.0
+		leash_distance = 10.0
+		#Seguir: si el dueno se aleja mas de esta distancia del punto donde el Pokemon se quedo, va tras el
+		#aunque aun no haya superado leash_distance. Mientras no, pasea tranquilo por ahi.
+		# Default: 12.0
+		# Range: 4.0 ~ 48.0
+		rejoin_distance = 12.0
+		#Seguir: radio (bloques) del paseo del Pokemon alrededor de su punto de reposo.
+		# Default: 4.0
+		# Range: 1.0 ~ 16.0
+		idle_radius = 4.0
+		#Seguir: probabilidad (0-1) de que, al alcanzarte, se pegue a ti (close_stop_distance) en vez de
+		#pararse a media distancia.
+		# Default: 0.3
+		# Range: 0.0 ~ 1.0
+		close_chance = 0.3
+		#Seguir: distancia a la que se detiene cuando se pega a ti.
+		# Default: 3.0
+		# Range: 1.0 ~ 8.0
+		close_stop_distance = 3.0
+		#Seguir: distancia minima a la que se detiene cuando NO se pega (se elige al azar entre min y max).
+		# Default: 4.0
+		# Range: 1.0 ~ 16.0
+		loose_stop_min = 4.0
+		#Seguir: distancia maxima a la que se detiene cuando NO se pega (siempre menor que leash_distance).
+		# Default: 7.0
+		# Range: 2.0 ~ 24.0
+		loose_stop_max = 7.0
+		#Seguir: por encima de esta distancia el Pokemon CORRE hacia ti (y el cliente lo anima con su
+		#carrera). Deja de correr al bajar del 60 % de este valor.
+		# Default: 14.0
+		# Range: 4.0 ~ 48.0
+		run_from_distance = 14.0
+		#Seguir: multiplicador de velocidad al empezar a correr (1.0 = andando).
+		# Default: 1.35
+		# Range: 1.0 ~ 4.0
+		run_min_speed = 1.35
+		#Seguir: multiplicador de velocidad maximo al correr, para un Pokemon muy rapido y muy lejos.
+		# Default: 2.2
+		# Range: 1.0 ~ 4.0
+		run_max_speed = 2.2
+		#Seguir: como ULTIMO recurso, si no consigue alcanzarte se teletransporta a tu lado.
+		#Cobblemon base lo hace a los 12 bloques; aqui solo ocurre en los casos de abajo.
+		teleport_enabled = true
+		#Follow: distance (blocks) beyond which it teleports without trying to run. It teleports beyond the lower
+		#of this value and the edge of the server's simulation distance (where its chunk would stop being processed).
+		# Default: 48.0
+		# Range: 16.0 ~ 128.0
+		teleport_distance = 48.0
+		#Seguir: ticks sin acercarse a ti (camino cortado, obstaculo) tras los que se teletransporta,
+		#si ademas esta a mas de 16 bloques (200 = 10 segundos).
+		# Default: 200
+		# Range: 40 ~ 2400
+		teleport_stuck_ticks = 200
+		#Follow: also teleport when the owner travels faster than the Pokemon can run (mount, elytra, boat...)
+		#and it has fallen behind outrun_distance.
+		teleport_when_outrun = true
+		#Follow: distance (blocks) behind which teleport_when_outrun applies.
+		# Default: 24.0
+		# Range: 12.0 ~ 96.0
+		outrun_distance = 24.0
+		#Remove the vanilla follow goal (FollowOwnerGoal) from players' Pokemon: it teleports them as soon as
+		#they are 12 blocks behind. Cobble Strike's follow replaces it. Cobblemon 1.7+ follows with a Brain task
+		#instead (move_to_owner, teleports at 32 blocks), which is silenced anyway while Cobble Strike's follow runs.
+		replace_cobblemon_follow = true
+
+	[orders.wander]
+		#Vagar: el Pokemon deambula libre a este radio (bloques) alrededor de ti.
+		# Default: 8.0
+		# Range: 3.0 ~ 24.0
+		radius = 8.0
+		#Vagar: si te alejas mas de esta distancia, deja de vagar y corre a alcanzarte.
+		# Default: 16.0
+		# Range: 6.0 ~ 64.0
+		leash = 16.0
+		#Vagar: pausa minima entre paseo y paseo (ticks).
+		# Default: 60
+		# Range: 0 ~ 600
+		pause_min_ticks = 60
+		#Vagar: pausa maxima entre paseo y paseo (ticks).
+		# Default: 160
+		# Range: 20 ~ 1200
+		pause_max_ticks = 160
+
+	[orders.guard]
+		#Guardia: radio (bloques) alrededor de su puesto dentro del que el Pokemon ataca por su cuenta
+		#a monstruos y a quien te ataque.
+		# Default: 12.0
+		# Range: 3.0 ~ 32.0
+		radius = 12.0
+		#Guardia: lo mas lejos de su puesto que persigue a un enemigo; luego lo suelta y vuelve.
+		# Default: 20.0
+		# Range: 6.0 ~ 64.0
+		leash = 20.0
+		#Guardia: distancia maxima (bloques, desde ti) del punto al que se puede mandar a montar guardia.
+		# Default: 48.0
+		# Range: 8.0 ~ 96.0
+		max_set_distance = 48.0
+		#Guardia: si te alejas de su puesto mas que esto (bloques) o cambias de dimension, el Pokemon
+		#deja la guardia y vuelve a seguirte. Guardarlo en la Poke Ball tambien lo devuelve a Seguir.
+		# Default: 64.0
+		# Range: 24.0 ~ 256.0
+		release_distance = 64.0
+		#Guard: when you move farther than this from its post, you get a reminder that the Pokemon is still on guard
+		#there. Must be lower than release_distance.
+		# Default: 40.0
+		# Range: 8.0 ~ 256.0
+		warn_distance = 40.0
+
+[block_attacks]
+	#Ataques sobre bloques via selector G apuntando a un bloque:
+	#Dig cava tierra, Rock Smash rompe rocas, Cut tala el arbol entero
+	#(dropeando la madera), los moves de fuego queman entidades y generan fuego,
+	#y los de hielo congelan el agua.
+	enable_block_attacks = true
+	#Respetar la gamerule mobGriefing (si esta en false, no se rompen/alteran bloques).
+	respect_mob_griefing = true
+	#Moves que cavan tierra/arena/grava (3x3, 2 de profundidad, con drops).
+	dig_moves = ["dig", "digdrill", "bulldoze"]
+	#Moves que rompen rocas (con drops).
+	rock_smash_moves = ["rocksmash", "smackdown", "rocktomb"]
+	#Moves que talan el arbol completo (flood-fill de logs conectados, dropeando madera).
+	cut_moves = ["cut", "slash", "furycutter"]
+	#Moves de hielo que congelan el agua en un radio.
+	freeze_moves = ["icebeam", "blizzard", "icywind", "freezedry", "powdersnow"]
+	#Ticks entre capa y capa al cavar (4 = ~200ms).
+	# Default: 4
+	# Range: 1 ~ 40
+	dig_layer_ticks = 4
+	#Cuantas capas de profundidad cava Dig.
+	# Default: 6
+	# Range: 1 ~ 24
+	dig_depth = 6
+	#Ticks entre bloque y bloque al talar con Cut.
+	# Default: 3
+	# Range: 1 ~ 20
+	cut_block_ticks = 3
+	#A que distancia (bloques) debe llegar el Pokemon antes de actuar sobre el bloque.
+	# Default: 3.0
+	# Range: 1.0 ~ 10.0
+	approach_distance = 3.0
+	#Si no llega en estos ticks, actua igualmente desde donde este.
+	# Default: 120
+	# Range: 20 ~ 600
+	approach_timeout_ticks = 120
+	#Maximo de logs que puede talar Cut de una vez.
+	# Default: 100
+	# Range: 4 ~ 400
+	cut_max_blocks = 100
+	#Radio (bloques) de congelacion del agua.
+	# Default: 3
+	# Range: 1 ~ 8
+	freeze_radius = 3
+	#Ticks que tardan las llamas en VIAJAR desde el Pokemon hasta el bloque apuntado.
+	#El fuego (y el efecto de impacto de Cobblemon) solo se generan cuando el frente de
+	#llamas llega de verdad al bloque, no al instante: sube el valor para un haz mas lento.
+	# Default: 10
+	# Range: 1 ~ 60
+	flame_travel_ticks = 10
+
+[cobblemon_integration]
+	#Ademas del sonido del addon, intenta reproducir el sonido de Cobblemon del ataque
+	#(cobblemon:move.<nombre>). Si tu resource pack lo define, se oira; si no, silencio
+	#(sin errores). Asi los RP de sonidos de Cobblemon funcionan automaticamente.
+	also_play_cobblemon_sound = true
+	#Prefijo del id de sonido de Cobblemon a intentar.
+	cobblemon_sound_prefix = "cobblemon:move."
+	#Intentar reproducir particulas Bedrock (snowstorm) de Cobblemon del ataque:
+	#primero la secuencia curada de cobblemon_move_sequences (si el move la tiene),
+	#si no la particula suelta 'cobblemon:<nombre>' (RP), y si tampoco existe el
+	#impacto generico por tipo elemental que Cobblemon siempre trae consigo.
+	#Se envia por reflection: si la API o el efecto no existen, se ignora sin errores.
+	use_cobblemon_move_effects = true
+	#Prefijo del id de efecto snowstorm de Cobblemon a intentar.
+	cobblemon_effect_prefix = "cobblemon:"
+	#Secuencias de VARIAS particulas Bedrock reales de Cobblemon para los moves
+	#'insignia' (las que tienen mas de un efecto: ember, flamethrower, confusion...),
+	#en vez del intento de una sola particula suelta de arriba.
+	#Formato por entrada: 'movimiento=id@locator@delay[,id@locator@delay...]'
+	# - id: identificador completo del efecto snowstorm (p.ej. 'cobblemon:ember_impact').
+	#   Usa '@' como separador (no ':'): el propio id ya trae uno de namespace.
+	# - locator: 'actor' (en el Pokemon que ataca) o 'target' (en el objetivo/impacto).
+	# - delay: ticks de espera desde el ataque antes de disparar ese beat (0 = inmediato).
+	#Si el move NO esta en esta lista, se cae al intento de una particula suelta y,
+	#si tampoco existe, al efecto/sonido de impacto generico por tipo elemental
+	#('cobblemon:impact_<tipo>' / 'cobblemon:impact.<tipo>'), que Cobblemon trae siempre.
+	#Amplia esta lista libremente si instalas un resource pack con mas particulas de moves
+	#(oficiales de una version mas nueva de Cobblemon, o de terceros) — no hace falta recompilar.
+	cobblemon_move_sequences = ["ember=cobblemon:ember_firesparks@actor@0,cobblemon:ember_fire@target@2,cobblemon:ember_impact@target@3,cobblemon:ember_impactlinger@target@6", "flamethrower=cobblemon:flamethrower_actor@actor@0,cobblemon:flamethrower_target@target@4,cobblemon:flamethrower_target_linger@target@7", "confusion=cobblemon:confusion_actor@actor@0,cobblemon:confusion_target@target@4,cobblemon:confusion_impact@target@5,cobblemon:confusion_impactdots@target@6", "bubblebeam=cobblemon:bubblebeam_actor@actor@0,cobblemon:bubblebeam_bubbles@target@3,cobblemon:bubblebeam_pop@target@4", "dragonclaw=cobblemon:dragonclaw_hand@actor@0,cobblemon:dragonclaw_aura@actor@0,cobblemon:dragonclaw_target@target@3,cobblemon:dragonclaw_targetsparks@target@4", "firepunch=cobblemon:firepunch@actor@0,cobblemon:firepunch@target@3", "icepunch=cobblemon:icepunch@actor@0,cobblemon:icepunch@target@3", "thunderpunch=cobblemon:thunderpunch@actor@0,cobblemon:thunderpunch@target@3", "explosion=cobblemon:explosion_charge_accretion@actor@0,cobblemon:explosion_charge_light@actor@2,cobblemon:explosion_burst_fire@target@5,cobblemon:explosion_burst_flash@target@5,cobblemon:explosion_debris_smoke@target@6,cobblemon:explosion_target@target@6", "selfdestruct=cobblemon:explosion_charge_accretion@actor@0,cobblemon:explosion_charge_light@actor@2,cobblemon:explosion_burst_fire@target@5,cobblemon:explosion_burst_flash@target@5,cobblemon:explosion_debris_smoke@target@6,cobblemon:explosion_target@target@6", "protect=cobblemon:protect-shine@actor@0,cobblemon:protect-block@actor@0,cobblemon:protect-sparkle@actor@1", "quickattack=cobblemon:quickattack_dashlines@actor@0,cobblemon:quickattack_dust@actor@0", "sandattack=cobblemon:sandattack_actor@actor@0,cobblemon:sandattack_residual@actor@1,cobblemon:sandattack_impact@target@2,cobblemon:sandattack_impactresidual@target@3", "sludgebomb=cobblemon:sludgebomb_actor@actor@0,cobblemon:sludgebomb_actortrail@actor@1,cobblemon:sludgebomb_target@target@4,cobblemon:sludgebomb_targetbubbles@target@5,cobblemon:sludgebomb_targetdust@target@6", "razorleaf=cobblemon:razorleaf_actor@actor@0,cobblemon:razorleaf_actorexcess@actor@1,cobblemon:razorleaf_target@target@3,cobblemon:razorleaf_targetexcess@target@4", "populationbomb=cobblemon:population_bomb_target_mice@target@2", "swordsdance=cobblemon:swordsdance_actor@actor@0,cobblemon:swordsdance_sword2@actor@1,cobblemon:swordsdance_sword3@actor@2,cobblemon:swordsdance_sword4@actor@3,cobblemon:swordsdance_sparkle@actor@4", "thunderwave=cobblemon:thunderwave_launch@actor@0,cobblemon:thunderwave_actor@actor@0,cobblemon:thunderwave_sparking@target@3,cobblemon:thunderwave_impact1@target@4,cobblemon:thunderwave_impact2@target@4,cobblemon:thunderwave_impact3@target@5", "cottonguard=cobblemon:cottonguard@actor@0", "minimize=cobblemon:minimize_actor@actor@0", "poisonpowder=cobblemon:poisonpowder@actor@0,cobblemon:poisonpowder_cloud@target@3,cobblemon:poisonpowder_land@target@4,cobblemon:poisonpowder_landcloud@target@5", "stunspore=cobblemon:stunspore@actor@0,cobblemon:stunspore_cloud@target@3,cobblemon:stunspore_land@target@4,cobblemon:stunspore_landcloud@target@5", "sleeppowder=cobblemon:sleeppowder@actor@0,cobblemon:sleeppowder_cloud@target@3,cobblemon:sleeppowder_land@target@4,cobblemon:sleeppowder_landcloud@target@5", "spore=cobblemon:spore@actor@0,cobblemon:spore_cloud@target@3,cobblemon:spore_land@target@4,cobblemon:spore_landcloud@target@5", "ragepowder=cobblemon:ragepowder@actor@0,cobblemon:ragepowder_cloud@actor@2,cobblemon:ragepowder_land@actor@3,cobblemon:ragepowder_landcloud@actor@4", "powder=cobblemon:powder_particles@actor@0,cobblemon:powder_cloud@target@3", "synthesis=cobblemon:synthesis_accretion@actor@0,cobblemon:synthesis_sun@actor@2,cobblemon:synthesis_sunlight@actor@3"]
+	#Antes de la secuencia curada de arriba, intenta leer el 'action_effect' REAL de
+	#Cobblemon para el move (data/cobblemon/action_effects/moves/<move>.json): la misma
+	#linea de tiempo de animacion + particulas + sonidos que usa su sistema de batalla,
+	#leida por reflection desde el registro ya cargado de Cobblemon (JsonDataRegistry),
+	#nunca reimplementada a mano. Esto cubre GRATIS cualquier move que traiga ese dato:
+	#los ~26 de Cobblemon base, los que sume 'Cobblemon Move Effects Backport' u otro
+	#resource/datapack, y los portados de versiones futuras de Cobblemon (p.ej. el pack
+	#cobblemon18-movefx de CobbleverseModBackports) — funciona mejor todavia si ademas
+	#esta instalado 'Futurepack Enabler' (CobblemonCompat_backport), que normaliza ese
+	#JSON de version futura para que el propio Cobblemon 1.5.2 lo cargue sin degradarse.
+	#Si el move no tiene 'action_effect' real, se cae a cobblemon_move_sequences.
+	#Falla en silencio ante cualquier cambio de API de Cobblemon (sin crash, sin log).
+	use_real_action_effects = true
+	#Cobblemon snowstorm effects that are never played: Cobblemon 1.7/1.8 ships them with texture paths
+	#its own particle reader cannot find, so they show up as pink and black squares (Explosion,
+	#Synthesis, Flamethrower's lingering fire...). Remove an id if a resource pack fixes it.
+	skipped_effects = ["cobblemon:explosion_burst_fire", "cobblemon:explosion_burst_flash", "cobblemon:explosion_charge_accretion", "cobblemon:explosion_charge_light", "cobblemon:explosion_debris_smoke", "cobblemon:explosion_target", "cobblemon:flamethrower_target_linger", "cobblemon:ragepowder_land", "cobblemon:synthesis_accretion", "cobblemon:synthesis_sun"]
+
+[wild]
+	#Los Pokemon salvajes pueden defenderse cuando los atacan (si no, solo huyen).
+	fights_back = true
+	#Los salvajes de temperamento agresivo atacan al jugador sin que los provoquen.
+	attack_unprovoked = false
+	#Atacan aunque su objetivo este en mitad de una batalla de Cobblemon.
+	attack_during_battle = false
+	#Nivel minimo de un salvaje para devolver el golpe.
+	# Default: 5
+	# Range: 1 ~ 100
+	min_fight_level = 5
+	#Nivel minimo de un salvaje para atacar sin provocacion.
+	# Default: 10
+	# Range: 1 ~ 100
+	min_unprovoked_level = 10
+	#Peso del nivel en el valor de agresividad: bajalo para que los Pokemon de nivel alto
+	#no sean tan agresivos.
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	level_weight = 1.0
+	#Los Siniestro y Fantasma son mas agresivos con luz <= 7 y menos con luz >= 12.
+	light_affects_night_types = true
+	#Especies que siempre pelean si se les provoca.
+	always_aggro = ["mankey", "primeape", "spearow", "fearow", "tauros", "pinsir", "gyarados"]
+	#Especies que nunca pelean: no atacan ni se defienden.
+	never_aggro = ["slowpoke", "slowbro", "slowking", "pyukumuku", "ditto"]
+	#Especies que siempre huyen de los jugadores.
+	always_flee = ["wimpod", "magikarp", "feebas", "caterpie", "weedle"]
+	#Habilidades de tus Pokemon sacados que calman a los salvajes cercanos (18 bloques).
+	calming_abilities = ["intimidate", "unnerve", "pressure"]
+	#Un salvaje que huye y sabe Teleport se teletransporta.
+	teleport_to_flee = true
+	#Un salvaje huye si su puntuacion de valor (temperamento, nivel, vida, moral...)
+	#baja de este umbral. Mas alto = mas cobardes; mas bajo = pelean mas.
+	# Default: 1.0
+	# Range: 0.0 ~ 3.0
+	flee_threshold = 1.0
+	#Distancia a la que un salvaje agresivo ataca sin provocacion.
+	# Default: 8.0
+	# Range: 2.0 ~ 48.0
+	unprovoked_range = 8.0
+
+[tells]
+	#Al entrar en pelea, y mientras persigue, el salvaje suelta las particulas de enfado.
+	angry_particles = true
+	#Ticks entre particulas de enfado mientras persigue.
+	# Default: 10
+	# Range: 2 ~ 100
+	angry_particle_interval_ticks = 10
+	#Particulas de enfado de golpe al empezar la pelea.
+	# Default: 6
+	# Range: 0 ~ 40
+	angry_burst_count = 6
+	#Al empezar la pelea dispara su animacion Cry (si el modelo la tiene). Solo una vez por
+	#enfrentamiento. Un Pokemon silenciado no la dispara.
+	cry_on_aggro = true
+	#Ticks sin pelear tras los que un enfrentamiento se da por terminado: el siguiente
+	#ataque ya es un enfrentamiento NUEVO (otra rafaga de enfado y otro grito).
+	# Default: 200
+	# Range: 20 ~ 6000
+	encounter_gap_ticks = 200
+
+[guard]
+	#Tus Pokemon te defienden cuando atacas o te atacan.
+	defend_owner = true
+	#Tus Pokemon atacan por su cuenta a los monstruos cercanos (como un golem de hierro).
+	defend_proactive = true
+	#Tus Pokemon pueden herir a otros jugadores (EXPERIMENTAL; ademas hace falta pvp).
+	pokemon_may_hit_players = false
+	#Tus Pokemon pueden herir a los Pokemon y mascotas de otros jugadores (EXPERIMENTAL).
+	pokemon_may_hit_others_pokemon = false
+
+[rewards]
+	#EXP que gana tu Pokemon al derrotar a otro fuera de una batalla (se reparte entre los
+	#Pokemon que le hicieron dano, segun el dano de cada uno).
+	# Default: 0.5
+	# Range: 0.0 ~ 10.0
+	exp_multiplier = 0.5
+	#Tu Pokemon gana EV al derrotar a otro fuera de una batalla.
+	gain_ev = true
+	#Your Pokemon also gain EXP when they defeat a mob that isn't a Pokemon (zombies, skeletons,
+	#spiders...). The EXP is split by damage like with Pokemon and also uses exp_multiplier.
+	#Mobs give no EVs. Off by default: only defeating Pokemon gives EXP.
+	exp_from_mobs = false
+	#Only hostile mobs give EXP (false = animals and villagers too).
+	mob_exp_only_hostile = true
+	#Base EXP of a mob per point of max health (zombie: 20 health x 1.5 = 30, like a weak
+	#Pokemon). The mob counts as having the same level as the Pokemon that defeated it.
+	# Default: 1.5
+	# Range: 0.0 ~ 50.0
+	mob_exp_per_health = 1.5
+	#Usar un ataque fuera de batalla cuenta para las evoluciones por uso de ataque.
+	count_move_evolutions = true
+
+[damage]
+	#Dano (medios corazones) de un golpe con Ataque 0 contra algo que no es un Pokemon.
+	# Default: 1.0
+	# Range: 0.0 ~ 100.0
+	hit_min = 1.0
+	#Dano maximo de un golpe contra algo que no es un Pokemon.
+	# Default: 7.0
+	# Range: 0.0 ~ 200.0
+	hit_max = 7.0
+	#Ataque (o Ataque Especial) con el que el golpe llega casi al maximo (189 = nivel 50,
+	#120 base, 252 EV, IV 31, naturaleza favorable).
+	# Default: 189
+	# Range: 1 ~ 1000
+	stat_ceiling = 189
+	#Entre Pokemon se usa la formula de dano de los juegos (con tipos, STAB, Ataque y
+	#Defensa). Este factor la escala: 1.0 = dano de los juegos, 0.5 = combates mas largos.
+	# Default: 0.5
+	# Range: 0.05 ~ 3.0
+	pokemon_vs_pokemon_scale = 0.5
+	#Reduccion maxima del dano de ARMAS y mobs que recibe un Pokemon, por su Defensa.
+	# Default: 0.15
+	# Range: 0.0 ~ 0.95
+	max_defense_reduction = 0.15
+	#Defensa (o Def. Esp., la mayor) con la que se llega a la reduccion maxima.
+	# Default: 161
+	# Range: 1 ~ 1000
+	defense_ceiling = 161
+	#Si tu Pokemon hiere (o es herido por) uno salvaje, empieza una batalla de Cobblemon.
+	force_wild_battle = false
+	#Idem entre Pokemon de dos jugadores (EXPERIMENTAL).
+	force_player_battle = false
+	#Which kind of fight you get against WILD Pokemon:
+	#BOTH (default): real-time fights, and Cobblemon's turn-based battle (R key / thrown Pokemon) as usual;
+	#  force_wild_battle decides whether a real-time hit turns into a Cobblemon battle.
+	#REALTIME_ONLY: no Cobblemon battles against wild Pokemon. Sending your Pokemon at a wild one
+	#  (R key) sends it out and it attacks in real time instead. Trainer (NPC) and player battles
+	#  and boss battles are not affected.
+	#COBBLEMON_ONLY: any hit between your Pokemon and a wild one starts a Cobblemon battle
+	#  (as if force_wild_battle were true).
+	#Allowed Values: BOTH, REALTIME_ONLY, COBBLEMON_ONLY
+	battle_mode = "BOTH"
+	#Multiplier for ALL damage dealt by Pokemon through Cobble Strike (hits, projectiles, beams...).
+	#1.0 = unchanged, 0.5 = half, 2.0 = double. Applied after every other damage setting.
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	damage_multiplier = 1.0
+	#Extra multiplier for damage dealt by WILD Pokemon (on top of damage_multiplier).
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	wild_damage_multiplier = 1.0
+	#Extra multiplier for damage dealt by players' Pokemon (on top of damage_multiplier).
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	owned_damage_multiplier = 1.0
+	#Keep a player's Pokemon's world health and its party HP (the bar in the party HUD) in sync,
+	#both ways: real-time damage lowers the party HP, and a Pokemon sent out hurt (or healed from the
+	#party) shows it in the world. Cobblemon battles are left alone and resynced when they end.
+	sync_party_health = true
+
+[performance]
+	#Maximum number of Pokemon fighting in real time at once on the whole server. When it is reached,
+	#wild Pokemon do not start new fights; players' Pokemon are always allowed. 0 = no limit.
+	# Default: 32
+	# Range: 0 ~ 1000
+	max_realtime_battlers = 32
+
+[ai]
+	#Which behaviour AI runs when Fight or Flight is also installed:
+	#AUTO (Fight or Flight's if installed, otherwise Cobble Strike's),
+	#COBBLESTRIKE (Cobble Strike's; Fight or Flight's goals are removed from Pokemon),
+	#FIGHTORFLIGHT (Fight or Flight's; Cobble Strike keeps drawing its effects on Fight or Flight's attacks).
+	#Needs a server restart. Without Fight or Flight this does nothing.
+	#Allowed Values: AUTO, COBBLESTRIKE, FIGHTORFLIGHT
+	behavior_ai = "AUTO"
+
+[movement]
+	#Cap for the navigation speed multiplier while chasing or fleeing (after the Speed stat and the
+	#flee boost). If another mod marks the Pokemon as sprinting (+30 % vanilla speed), Cobble Strike
+	#compensates so both boosts do not stack.
+	# Default: 1.8
+	# Range: 0.3 ~ 10.0
+	max_move_speed = 1.8
+	#Help wide Pokemon (Tauros, Bouffalant, Aggron...) climb and drop 1-block steps while chasing
+	#or fleeing: vanilla pathfinding leaves them stuck on block edges.
+	step_assist = true
+	#Minimum hitbox width (blocks) for step_assist to apply.
+	# Default: 0.9
+	# Range: 0.1 ~ 10.0
+	step_assist_min_width = 0.9
+	#Larvae which step aside without sprint animation.
+	slow_flee_species = ["caterpie", "weedle", "wurmple", "sewaddle", "venipede", "scatterbug", "snom"]
+	#Cocoons do not execute ground retreat.
+	immobile_flee_species = ["metapod", "kakuna", "silcoon", "cascoon", "spewpa", "swadloon", "burmy", "pineco"]
+	# Default: 1.08
+	# Range: 0.1 ~ 2.0
+	slow_flee_speed = 1.08
+	# Default: 4.5
+	# Range: 1.0 ~ 16.0
+	slow_flee_range = 4.5
+	# Default: 8.0
+	# Range: 2.0 ~ 24.0
+	slow_flee_safe_distance = 8.0
+	# Default: 20
+	# Range: 0 ~ 200
+	calm_flee_confirm_ticks = 20
+	# Default: 160
+	# Range: 20 ~ 1200
+	max_flee_ticks = 160
+	#Multiplicador de velocidad al perseguir/huir de un Pokemon con Velocidad 0.
+	# Default: 1.3
+	# Range: 0.1 ~ 10.0
+	slow_charge_speed = 1.3
+	#Multiplicador de velocidad al perseguir/huir con la Velocidad de speed_ceiling.
+	# Default: 2.0
+	# Range: 0.1 ~ 10.0
+	fast_charge_speed = 2.0
+	#Multiplier for the flee speed of wild Pokemon (flee_min_speed / flee_max_speed).
+	#Lower = they flee slower. With 0.7 they flee at 3.2 to 5.6 blocks/s (a player walks at 4.3
+	#and sprints at 5.6).
+	# Default: 0.7
+	# Range: 0.1 ~ 3.0
+	flee_speed_multiplier = 0.7
+	#Flee speed in blocks per second of a Pokemon with 0 Speed (before flee_speed_multiplier).
+	# Default: 4.5
+	# Range: 0.5 ~ 30.0
+	flee_min_speed = 4.5
+	#Flee speed in blocks per second with the Speed from speed_ceiling (before flee_speed_multiplier).
+	# Default: 8.0
+	# Range: 0.5 ~ 30.0
+	flee_max_speed = 8.0
+	#Ticks of the scared first dash (25 % faster) at the start of a flight.
+	# Default: 30
+	# Range: 0 ~ 200
+	flee_burst_ticks = 30
+	#Ticks after the dash until the Pokemon gets tired and slows down to flee_tired_pace.
+	# Default: 100
+	# Range: 1 ~ 1200
+	flee_stamina_ticks = 100
+	#Fraction of the flee speed once tired. It runs at full speed again if the threat gets close.
+	# Default: 0.65
+	# Range: 0.1 ~ 1.0
+	flee_tired_pace = 0.65
+	#Distance (blocks) at which a fleeing Pokemon feels safe: it walks, and a bit further away it
+	#stops and looks back at the threat.
+	# Default: 14.0
+	# Range: 4.0 ~ 64.0
+	flee_calm_distance = 14.0
+	#Velocidad con la que se llega a la velocidad maxima (548 = Regieleki nivel 100).
+	# Default: 548
+	# Range: 1 ~ 2000
+	speed_ceiling = 548
+
+[ranged]
+	#Wild Pokemon fire their ranged moves from a distance (mixed with melee by what suits
+	#best). If false they use them point-blank. Either way, a Pokemon that can't reach its target for
+	#melee (stuck, no path, target too far) falls back to its ranged moves for a while.
+	wild_ranged = true
+	#Segundos entre disparos de un Pokemon lento.
+	# Default: 3.0
+	# Range: 0.2 ~ 60.0
+	slow_shot_seconds = 3.0
+	#Segundos entre disparos de un Pokemon muy rapido.
+	# Default: 1.0
+	# Range: 0.2 ~ 60.0
+	fast_shot_seconds = 1.0
+
+[auto_attack]
+	#El Pokemon de un jugador que pelea solo duda: espera tu orden y, si no llega, ataca
+	#igual pero mas lento. Multiplicador de la espera entre ataques automaticos a nivel 1 (1 = sin dudar).
+	# Default: 2.5
+	# Range: 1.0 ~ 10.0
+	owned_hesitation_low = 2.5
+	#Lo mismo a nivel 100: los de nivel alto deciden antes. Entre medio, lineal por nivel.
+	# Default: 1.3
+	# Range: 1.0 ~ 10.0
+	owned_hesitation_high = 1.3
+
+[moves]
+	#Multiplicador del poder del ataque al calcular el dano contra mobs y jugadores.
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	move_power_scale = 1.0
+	#Multiplicador para los ataques que no se pueden esquivar (haces, sonido, psiquicos,
+	#viento, tormentas de hojas): dan algo menos de dano.
+	# Default: 0.8
+	# Range: 0.0 ~ 10.0
+	indirect_scale = 0.8
+	#Poder que se usa cuando el Pokemon no tiene un ataque adecuado.
+	# Default: 60
+	# Range: 1 ~ 500
+	fallback_power = 60
+	#Radio minimo de las balas y explosiones.
+	# Default: 1.0
+	# Range: 0.1 ~ 16.0
+	blast_radius_min = 1.0
+	#Radio maximo de las balas y explosiones.
+	# Default: 2.0
+	# Range: 0.1 ~ 16.0
+	blast_radius_max = 2.0
+	#Fraccion minima del dano en el borde de una explosion.
+	# Default: 0.6
+	# Range: 0.0 ~ 1.0
+	blast_falloff_floor = 0.6
+	#Radio de los ataques de provocacion (Taunt, Follow Me...): los salvajes dentro de este
+	#radio van a por quien los usa.
+	# Default: 8.0
+	# Range: 1.0 ~ 64.0
+	provoke_radius = 8.0
+	#Habilidades que devuelven a su ball a tu Pokemon cuando baja del 50 % de PS.
+	retreat_abilities = ["emergencyexit", "wimpout"]
+
+[cooldowns]
+	#Cada ataque tiene su propio enfriamiento (por Pokemon) tras usarlo, venga del selector,
+	#de las teclas, de un clic o de la IA.
+	enabled = true
+	#Enfriamiento de los ataques Fisicos y de Estado (20 ticks = 1 s).
+	# Default: 20
+	# Range: 0 ~ 1200
+	normal_cooldown_ticks = 20
+	#Enfriamiento de los ataques Especiales (categoria Especial de Pokemon).
+	# Default: 100
+	# Range: 0 ~ 1200
+	special_cooldown_ticks = 100
+	#Espera minima entre DOS ataques cualquiera del mismo Pokemon, para que alternar entre
+	#sus cuatro ataques no deje lanzar cuatro por segundo.
+	# Default: 20
+	# Range: 0 ~ 1200
+	global_gap_ticks = 20
+	#Los salvajes tambien respetan los enfriamientos.
+	apply_to_wild = true
+
+[rider_moves]
+	#Al elegir en el selector ciertos ataques, el Pokemon hace una maniobra en vez del ataque normal:
+	# dash_moves (Quick Attack...): embiste al objetivo en linea recta, le pega una vez y, si se mantiene S,
+	#   vuelve a donde estaba; con W se queda adelante.
+	# dodge_moves (Agility...): saltos rapidos de esquiva, laterales con A/D, sin dano y sin recibir golpes.
+	# parry_moves / counter_moves (Protect, Counter...): para los golpes durante un instante; los de
+	#   counter_moves devuelven parte del dano.
+	#Montado, la direccion la marcan tus teclas de movimiento respecto a la camara.
+	enabled = true
+	#Solo usar estas maniobras cuando vas montado en el Pokemon (si no, el ataque funciona como antes).
+	only_when_riding = false
+	#Ataques que se ejecutan como embestida (ida y, opcionalmente, vuelta).
+	dash_moves = ["quickattack", "extremespeed", "aquajet", "machpunch", "accelerock", "jetpunch", "bulletpunch", "suckerpunch", "fakeout", "feint", "flamecharge", "nitrocharge", "uturn", "flipturn"]
+	#Distancia maxima de la embestida, en bloques.
+	# Default: 8.0
+	# Range: 1.0 ~ 24.0
+	dash_max_distance = 8.0
+	#Ticks que tarda la ida (5 = un cuarto de segundo).
+	# Default: 5
+	# Range: 1 ~ 40
+	dash_ticks = 5
+	#Ticks que tarda la vuelta a la posicion original.
+	# Default: 6
+	# Range: 1 ~ 40
+	dash_return_ticks = 6
+	#Sin W ni S pulsadas: true = vuelve a su sitio tras el golpe; false = se queda adelante.
+	dash_return_by_default = true
+	#Ataques que se ejecutan como esquiva (saltos rapidos sin dano).
+	dodge_moves = ["agility", "doubleteam", "minimize", "autotomize", "teleport"]
+	#Numero de saltos de la esquiva.
+	# Default: 3
+	# Range: 1 ~ 8
+	dodge_hops = 3
+	#Bloques que avanza cada salto.
+	# Default: 2.2
+	# Range: 0.5 ~ 8.0
+	dodge_hop_distance = 2.2
+	#Ticks de cada salto.
+	# Default: 3
+	# Range: 1 ~ 20
+	dodge_hop_ticks = 3
+	#Altura de cada salto, en bloques.
+	# Default: 0.45
+	# Range: 0.0 ~ 3.0
+	dodge_hop_height = 0.45
+	#Mientras esquiva, ni el Pokemon ni su jinete reciben golpes de otras entidades.
+	dodge_invulnerable = true
+	#Ataques que abren una ventana de parada: los golpes que lleguen se bloquean y empujan al atacante.
+	parry_moves = ["protect", "detect", "kingsshield", "spikyshield", "banefulbunker", "obstruct", "silktrap", "burningbulwark", "endure", "matblock", "quickguard", "wideguard"]
+	#Paradas que ademas devuelven el dano bloqueado (multiplicado por counter_reflect).
+	counter_moves = ["counter", "mirrorcoat", "metalburst", "comeuppance"]
+	#Duracion de la ventana de parada, en ticks (12 = 0,6 s).
+	# Default: 12
+	# Range: 2 ~ 60
+	parry_window_ticks = 12
+	#Fraccion del dano bloqueado que devuelven las counter_moves (1.0 = todo).
+	# Default: 1.0
+	# Range: 0.0 ~ 3.0
+	counter_reflect = 1.0
+	#Empujon al atacante al parar su golpe.
+	# Default: 0.8
+	# Range: 0.0 ~ 3.0
+	parry_knockback = 0.8
+
+[learning]
+	#El Pokemon de un jugador aprende que ataques le ordenas en cada situacion (efectividad, distancia,
+	#vida propia y del objetivo, tipo de objetivo), tus combos, tu ritmo y tu distancia, y los usa al
+	#pelear solo. Se guarda en el Pokemon y viaja con el si se intercambia.
+	enabled = true
+	#Peso maximo de lo aprendido frente a lo que conviene (0 = nunca copia, 1 = solo copia).
+	# Default: 0.8
+	# Range: 0.0 ~ 1.0
+	max_confidence = 0.8
+	#Ordenes para llegar a ~63 % de la confianza maxima (mas = aprende mas lento).
+	# Default: 30.0
+	# Range: 1.0 ~ 10000.0
+	orders_scale = 30.0
+	#Con amistad maxima aprende (1 + esto) veces mas rapido; 0 = la amistad no influye.
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	friendship_boost = 1.0
+	#Peso de tus combos (que ataque sueles usar despues de cual).
+	# Default: 0.25
+	# Range: 0.0 ~ 2.0
+	combo_weight = 0.25
+	#Sin nada aprendido, preferencia por el ataque del primer hueco (como antes del aprendizaje).
+	#Se apaga a medida que aprende.
+	# Default: 0.3
+	# Range: 0.0 ~ 2.0
+	first_slot_bias = 0.3
+	#Cuanto baja la duda del ataque automatico con la confianza (0,5 = a confianza 1, la mitad).
+	#Ademas, si llevas mas del doble de tu ritmo habitual sin ordenar, deja de esperarte tanto.
+	# Default: 0.5
+	# Range: 0.0 ~ 1.0
+	hesitation_relief = 0.5
+	#Confianza desde la que se coloca a tu distancia preferida al disparar (1 = nunca).
+	# Default: 0.3
+	# Range: 0.0 ~ 1.0
+	distance_min_confidence = 0.3
+	#Cada cuantas ordenes se divide todo lo aprendido entre dos (adapta los habitos; 0 = nunca).
+	# Default: 2000
+	# Range: 0 ~ 1000000
+	decay_every = 2000
+	#Situaciones exactas que recuerda como maximo por Pokemon (las menos vistas se olvidan).
+	# Default: 64
+	# Range: 8 ~ 243
+	max_situations = 64
+	#Avisar cuando tu Pokemon aprende una preferencia nueva.
+	notices = true
+
+[smash_moves]
+	#Smash Moves (Pokemon Unite style). Each attack is classified from Cobblemon's own move data:
+	#contact moves are melee, area moves (Surf, Discharge, Earthquake...) hit everything around the
+	#Pokemon, never-miss moves (Aura Sphere, Shock Wave...) chase their target, and the other
+	#projectiles fly straight and fast towards where you aim (they can miss).
+	#Moves listed in config/cobblestrike/move_catalog.json keep the class you gave them.
+	#false = everything works as in 2.0.0-alpha.33 (old classification, slow homing projectiles).
+	enabled = true
+	#Tell each player once, when they join, that Smash Moves is on and how to turn it off.
+	announce = true
+	#Speed of straight projectiles (blocks/tick). 1.8 = 36 blocks per second.
+	#Replaces bullet_speed, arrow_homing and the projectile_speed limit while Smash Moves is on.
+	# Default: 1.8
+	# Range: 0.4 ~ 4.0
+	skillshot_speed = 1.8
+	#Speed of guided projectiles that chase their target (blocks/tick).
+	# Default: 0.8
+	# Range: 0.2 ~ 2.0
+	guided_speed = 0.8
+	#How much a guided projectile corrects its course per tick (0-1). High = almost never misses.
+	# Default: 0.2
+	# Range: 0.01 ~ 1.0
+	guided_turn_rate = 0.2
+	#Radius (blocks) of area moves around the Pokemon that uses them.
+	# Default: 4.5
+	# Range: 2.0 ~ 10.0
+	zone_radius = 4.5
+	#Ticks between the warning ring on the ground and the area hit (8 = 0.4 s): the window to step out.
+	# Default: 8
+	# Range: 0 ~ 40
+	zone_warning_ticks = 8
+
+[defeat]
+	#Your Pokemon at 0 HP outside a battle faints and goes back to its Poke Ball by itself,
+	#fainted in your party (heal it as usual). false = the old behaviour (it dies like a mob).
+	recall_on_defeat = true
+	#Ticks between your Pokemon fainting and its return to the ball (20 = 1 s).
+	# Default: 20
+	# Range: 0 ~ 200
+	recall_delay_ticks = 20
+	#Friendship your Pokemon loses each time it is defeated outside a battle. 0 = none.
+	# Default: 0
+	# Range: 0 ~ 255
+	friendship_loss = 0
+	#A wild Pokemon at 0 HP does not die: it lies down exhausted for a few seconds with 1 HP,
+	#and in that time it is much easier to catch. If nobody catches it, it faints for good.
+	#false = it dies at once, as before.
+	exhausted_enabled = true
+	#How long (ticks) a wild Pokemon stays exhausted and catchable (200 = 10 s).
+	# Default: 200
+	# Range: 20 ~ 2400
+	exhausted_ticks = 200
+	#Catch rate multiplier while exhausted (Cobblemon already halves it outside battles; 2.0
+	#makes it like a battle again, on top of the low HP bonus).
+	# Default: 2.0
+	# Range: 0.1 ~ 20.0
+	exhausted_catch_multiplier = 2.0
+	#Only defeats in a fight (an attacker hit it) leave it exhausted; falls, lava, drowning...
+	#still kill it.
+	exhausted_only_from_combat = true
+	#When the time runs out without a capture: true = it gets up with 25% HP and runs away;
+	#false = it faints for good (normal death and drops).
+	exhausted_recover = false
+	#Let new hits finish off an exhausted Pokemon. false = it cannot be hurt while exhausted.
+	exhausted_can_be_finished = false
+
+[status_moves]
+	#Status moves put their status on the target (sleep, paralysis, poison, burn, confusion)
+	#instead of dealing damage. false = the old behaviour (they hit like a weak attack).
+	enabled = true
+	#Roll the move's accuracy (Hypnosis 60%, Sleep Powder 75%...). false = they always land.
+	use_accuracy = true
+	#Chance (0-1) that a wild Pokemon with a ready status move uses it on a target that has no
+	#status yet, instead of attacking. 0 = wild Pokemon never use them.
+	# Default: 0.3
+	# Range: 0.0 ~ 1.0
+	wild_use_chance = 0.3
+	#How long (ticks) a player hit by a sleep move lies asleep on the floor, blind.
+	#Kept under 100 so it never counts as a real sleep for skipping the night.
+	# Default: 80
+	# Range: 10 ~ 95
+	player_sleep_ticks = 80
+	#How long (ticks) a Pokemon (or a mob) put to sleep cannot move or attack.
+	# Default: 120
+	# Range: 10 ~ 1200
+	pokemon_sleep_ticks = 120
+	#How long (ticks) paralysis slows the target (and sometimes stops it in place).
+	# Default: 200
+	# Range: 10 ~ 2400
+	paralysis_ticks = 200
+	#How long (ticks) poison keeps hurting the target. Badly poisoned (Toxic) hurts more each time.
+	# Default: 200
+	# Range: 10 ~ 2400
+	poison_ticks = 200
+	#How long (ticks) a burn keeps hurting the target and weakening its physical hits.
+	# Default: 160
+	# Range: 10 ~ 2400
+	burn_ticks = 160
+	#How long (ticks) confusion lasts: erratic movement and, for Pokemon, hitting themselves.
+	# Default: 140
+	# Range: 10 ~ 2400
+	confusion_ticks = 140
+	#A Pokemon also gets Cobblemon's real status (it shows in the party, helps catching, and
+	#persistent ones stay until healed). Sleep ends when its time runs out.
+	real_status_on_pokemon = true
+
+[ditto_transform]
+	#Transform turns the user into the Pokemon it aims at (if it is not already transformed) and, with
+	#copy_moves, lets it use that Pokemon's moves. false = the old behaviour (a weak attack).
+	enabled = true
+	#How long (seconds) the transformation lasts. It also ends when the Pokemon faints, is recalled
+	#or the owner leaves; its own moves always come back.
+	# Default: 180
+	# Range: 10 ~ 3600
+	duration_seconds = 180
+	#The transformed Pokemon replaces its moves with the copied ones (up to 4) until it changes back.
+	copy_moves = true
+	#PP of each copied move (5 in the main games).
+	# Default: 5
+	# Range: 1 ~ 40
+	copied_pp = 5
+
+[capture]
+	#Quick Ball and Timer Ball also work outside battles (Cobblemon ignores them there):
+	#Quick Ball is strong when the fight has just started, Timer Ball grows the longer it lasts.
+	realtime_battle_balls = true
+	#Quick Ball multiplier at the start of a fight (or on a Pokemon nobody is fighting).
+	# Default: 5.0
+	# Range: 1.0 ~ 20.0
+	quick_ball_multiplier = 5.0
+	#How long (ticks) after the fight starts the Quick Ball keeps its bonus (100 = 5 s).
+	# Default: 100
+	# Range: 0 ~ 2400
+	quick_ball_window_ticks = 100
+	#Timer Ball: +1x for each this many ticks of fight (200 = every 10 s).
+	# Default: 200
+	# Range: 20 ~ 2400
+	timer_ball_ticks_per_step = 200
+	#Timer Ball maximum multiplier.
+	# Default: 4.0
+	# Range: 1.0 ~ 20.0
+	timer_ball_max = 4.0
+	#Each ball has a tier (Poke Ball 1, Great Ball 2, Ultra Ball 3, Master Ball 4). If the wild
+	#Pokemon is more levels above your strongest party member than the ball's tier allows, the
+	#catch rate is multiplied by level_gap_penalty. false = the ball tier does not matter.
+	tier_level_gate = true
+	#Catch rate multiplier when the ball is too weak for the level gap (0.25 = four times harder).
+	# Default: 0.25
+	# Range: 0.0 ~ 1.0
+	level_gap_penalty = 0.25
+	#Tier of each ball: 'ball_id=tier' (namespace optional, cobblemon by default).
+	#Balls not listed use default_tier.
+	ball_tiers = ["poke_ball=1", "premier_ball=1", "citrine_ball=1", "verdant_ball=1", "azure_ball=1", "roseate_ball=1", "slate_ball=1", "safari_ball=1", "park_ball=1", "sport_ball=1", "heal_ball=1", "ancient_poke_ball=1", "ancient_citrine_ball=1", "ancient_verdant_ball=1", "ancient_azure_ball=1", "ancient_roseate_ball=1", "ancient_slate_ball=1", "ancient_ivory_ball=1", "ancient_feather_ball=1", "ancient_heavy_ball=1", "great_ball=2", "ancient_great_ball=2", "ancient_wing_ball=2", "ancient_leaden_ball=2", "ultra_ball=3", "ancient_ultra_ball=3", "ancient_jet_ball=3", "ancient_gigaton_ball=3", "beast_ball=3", "dream_ball=3", "master_ball=4", "ancient_origin_ball=4", "cherish_ball=4"]
+	#Tier of any ball not in ball_tiers (special balls: Net, Dusk, Quick...).
+	# Default: 2
+	# Range: 1 ~ 4
+	default_tier = 2
+	#Levels above your strongest party member each tier can handle: 'tier=levels'.
+	#A tier not listed has no limit.
+	tier_level_allowance = ["1=5", "2=10", "3=20"]
+	#Tell the thrower when the ball is too weak for that Pokemon.
+	warn_weak_ball = true
+
+[move_effects]
+	#Give a move another effect: "move=EFFECT" (move id without spaces, e.g. "ember=FLAMETHROWER").
+	#Beams: FLAMETHROWER, HYDRO_PUMP, WATER_GUN, SONIC, PSYCHIC, BUBBLE_BEAM, SIGNAL_BEAM, DARK_PULSE,
+	#  FLASH_CANNON, HYPER_BEAM, DRAGON_PULSE, ICE_BEAM, ABSORB, GIGA_DRAIN, SOLAR_BEAM, LEAF_STORM, WIND, TYPE_BEAM.
+	#Shots that replace the projectile: VOLLEY, EMBER, FIRE_SPIN, LIGHTNING.
+	#  New in 2.0.0-alpha.44/45: ACID_SPRAY, AIR_SLASH, WIND_RUSH, ANCIENT_POWER, AQUA_JET, AVALANCHE, FIRE_BLAST,
+	#  FUSION_FLARE, AURA_WHEEL, FLAME_WHEEL, BONE_THROW, DREAM_EATER, EXPANDING_FORCE, GIGAVOLT, DYNAMAX_BEAM.
+	#Projectile looks: ORB, LEAF, NEEDLE, ICICLE, BONE, SEED, SLUDGE, ROCK, BUBBLE.
+	#NONE = no effect of its own. A beam on a projectile move replaces the projectile (same damage);
+	#a shot on an instant move is drawn without extra damage; a look only applies to projectile moves.
+	#Whether a move is a projectile, beam, contact... is its class, in config/cobblestrike/move_catalog.json.
+	assignments = []
+	#Contact moves with movement: rapid multi-hits (Dual Chop...) fly and lunge from a new angle for each
+	#hit, high-jump moves (High Jump Kick...) leap over the target and drop onto it, and ground slams
+	#(Avalanche) hop and smash the ground. Not while ridden.
+	choreography = true
+	#Family effects: about 600 attacks that had no effect of their own get one from a family of
+	#look-alike effects (fists, claws, fangs, charges, orbs, falling rocks, sound rings, tornadoes,
+	#Dynamax pillars...). Some ranged ones (Rock Slide, Draco Meteor, Blast Burn...) then come from
+	#the sky or the ground instead of flying as a projectile. Assignments above still win.
+	family_effects = true
+	#Rapid multi-hit contact moves: "move=hits" (each hit deals the move's damage).
+	multi_strike_moves = ["dualchop=2", "doublekick=2", "doublehit=2", "dualwingbeat=2", "doubleironbash=2", "geargrind=2", "furyswipes=3", "furyattack=3", "cometpunch=3", "doubleslap=3", "armthrust=3", "tailslap=3", "triplekick=3", "tripleaxel=3", "surgingstrikes=3", "tripledive=3", "populationbomb=4"]
+	#Contact moves that leap high over the target and fall onto it.
+	high_jump_moves = ["highjumpkick", "jumpkick", "karatechop", "axekick", "flyingpress", "bodyslam", "heavyslam", "heatcrash", "stomp", "bounce"]
+	#Contact moves that hop and smash the ground; the move's effect starts from the slam.
+	ground_slam_moves = ["avalanche"]
+	#Contact moves where the Pokemon digs into the ground, travels underground (it can't be hit there)
+	#and bursts out under the target.
+	burrow_moves = ["dig"]
+	#Lightning-fast moves. A contact move listed here is a blink dash: from up to swift_range blocks
+	#the Pokemon crosses the gap in a few ticks, strikes and hops back. A multi-hit move listed here
+	#(Double Iron Bash...) runs its hits about twice as fast.
+	swift_moves = ["quickattack", "extremespeed", "accelerock", "aquajet", "machpunch", "jetpunch", "bulletpunch", "fakeout", "firstimpression", "suckerpunch", "feint", "shadowsneak", "zippyzap", "upperhand", "doubleironbash"]
+	#How far (blocks) a swift move can dash from. Farther than this, the Pokemon runs closer first.
+	# Default: 10.0
+	# Range: 3.0 ~ 24.0
+	swift_range = 10.0
+	#Dash speed of swift moves in blocks per tick (3.0 = 60 blocks per second).
+	# Default: 3.0
+	# Range: 1.0 ~ 6.0
+	swift_speed = 3.0
+	#While a Pokemon moves faster than flicker_speed during a move, it blinks invisible every other
+	#tick, like an afterimage.
+	speed_flicker = true
+	#Speed (blocks per tick) above which the Pokemon flickers. 0.9 = 18 blocks per second.
+	# Default: 0.9
+	# Range: 0.3 ~ 4.0
+	flicker_speed = 0.9
+	#Size multiplier of the effects of Dynamax and Max moves (Dynamax Cannon, Max Flare, G-Max...).
+	# Default: 1.8
+	# Range: 1.0 ~ 4.0
+	dynamax_scale = 1.8
+	#Avalanche leaves snow layers around the target that melt away after about this many ticks
+	#(0 = no snow). Follows the block-attack rules (mob griefing, protections).
+	# Default: 160
+	# Range: 0 ~ 1200
+	melting_snow_ticks = 160
+
+[battle_moves]
+	#Master switch. false = Cobblemon battles look exactly like plain Cobblemon (nothing below applies).
+	enabled = true
+	#Moves that Cobblemon has no battle animation for (it plays its generic one) use Cobble Strike's
+	#effect instead: beams, projectiles, punches, slashes... Visual only: damage and the battle are Cobblemon's.
+	strike_effects = true
+	#Contact moves (Tackle, punches, bites...) make the Pokemon run to its target, hit and run back.
+	contact_dash = true
+	#Also run to the target for the contact moves that DO have a Cobblemon animation (Fire Punch,
+	#Quick Attack...): their own animation plays next to the target.
+	dash_cobblemon_animations = true
+	#Run speed for contact moves in blocks per tick (1.0 = 20 blocks per second).
+	# Default: 0.9
+	# Range: 0.2 ~ 3.0
+	dash_speed = 0.9
+	#Tell nearby players' clients who attacks whom and when it hits, so a camera mod (Kopper Camera)
+	#can follow the attacker until the impact. Costs one tiny packet per move.
+	camera_cues = true
