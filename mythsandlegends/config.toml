@@ -1,0 +1,16 @@
+# Myths and Legends - server rules
+# Omitted values use defaults. Edit safely with /mal settings.
+# Cooldowns: world/data/mal_cooldowns.dat
+# Transformations: datapack data/<namespace>/mal_transformations/*.json
+
+# 0 none; 1 legacy; 2 force only; 3 always; 4 explicit consume flags
+item_consumption_mode = 1
+enable_force_spawning = true
+enable_vouchers = false
+# Seconds. 0 disables time limits. With vouchers: cooldown starts after the allowed uses.
+force_spawn_item_cooldown = 20
+global_item_cooldown = false
+force_spawning_vouchers = 1
+global_item_vouchers = false
+form_changes = true
+
